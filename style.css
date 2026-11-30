@@ -1,0 +1,122 @@
+/* Fireplace & Winter Screensavers: warm dark pages in the screensavers' own type (Poppins,
+   SIL Open Font License: fonts/OFL-Poppins.txt). */
+@font-face { font-family: "Poppins"; font-weight: 200; src: url("fonts/Poppins-Thin.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Poppins"; font-weight: 500; src: url("fonts/Poppins-Medium.ttf") format("truetype"); font-display: swap; }
+
+:root {
+  --bg: #120d0b;
+  --panel: #1c1512;
+  --line: #3a2c24;
+  --text: #eee4da;
+  --muted: #b8a89a;
+  --amber: #ffae5c;
+  --frost: #dcebff;
+  --max: 1120px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; color: var(--text);
+  font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: radial-gradient(1200px 600px at 15% -10%, #2a1a10 0%, transparent 60%), var(--bg);
+}
+a { color: var(--amber); text-underline-offset: 3px; }
+a:hover { color: #ffd2a3; }
+img { max-width: 100%; height: auto; display: block; }
+
+.top {
+  max-width: var(--max); margin: 0 auto; padding: 22px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.brand {
+  font-family: Poppins, sans-serif; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+  font-size: 14px; color: var(--text); text-decoration: none;
+}
+.brand span { color: var(--amber); }
+nav { display: flex; gap: 22px; }
+nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+nav a:hover { color: var(--text); }
+.index .nav-index, .privacy .nav-privacy, .terms .nav-terms { color: var(--text); border-bottom: 1px solid var(--amber); }
+
+main { max-width: var(--max); margin: 0 auto; padding: 0 24px 40px; }
+
+h1, h2, h3 { font-family: Poppins, sans-serif; font-weight: 500; line-height: 1.25; }
+h1 { font-weight: 200; font-size: clamp(32px, 5vw, 54px); letter-spacing: 0.01em; margin: 0 0 18px; }
+h2 { font-size: 24px; margin: 48px 0 12px; }
+h3 { font-size: 18px; margin: 28px 0 6px; }
+
+/* ---- learn more ---- */
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center; padding: 40px 0 56px; }
+.eyebrow {
+  font-family: Poppins, sans-serif; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em;
+  font-size: 13px; color: var(--amber); margin: 0 0 14px;
+}
+.lede { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0; }
+.posters { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.posters img { border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
+.posters img:last-child { transform: translateY(28px); }
+
+.editions { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.edition { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.edition h2, .edition p { padding: 0 24px; }
+.edition h2 { margin: 22px 0 6px; }
+.edition p { color: var(--muted); margin: 0 0 24px; }
+.edition.fire h2 { color: var(--amber); }
+.edition.snow h2 { color: var(--frost); }
+
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 28px 0 8px; }
+.gallery .living { border-radius: 8px; }
+
+/* Living pictures (living.js): a 1920x1080 stage scaled to the box, fading in over the still. */
+.living { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.living > img { width: 100%; height: 100%; object-fit: cover; }
+.living-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+                transform-origin: 0 0; opacity: 0; transition: opacity 0.8s linear; pointer-events: none; }
+.living-stage.on { opacity: 1; }
+.living-stage img { position: absolute; left: 0; top: 0; max-width: none; height: auto; display: block; }
+.living-drift { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
+.living-drift > img:first-child { width: 1920px; height: 1080px; }
+.living-clip { position: absolute; overflow: hidden; }
+.living-glow { position: absolute; border-radius: 50%; }
+.living-snow { position: absolute; left: 0; top: 0; width: 1920px; height: 2160px; will-change: transform; }
+.living-snow img { width: 1920px; height: 1080px; }
+
+.prose { max-width: 760px; }
+.prose ol, .prose ul { padding-left: 1.3em; }
+.prose li { margin: 6px 0; }
+.settings { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; margin: 0; }
+.settings dt { font-weight: 600; color: var(--text); }
+.settings dd { margin: 0; color: var(--muted); }
+
+/* Questions: plain type, no boxes. The question in amber, the answer in the body colour
+   below it, and a hairline between one question and the next. */
+.faq { margin-top: 8px; }
+.qa { padding: 20px 0; border-top: 1px solid var(--line); }
+.qa:last-child { border-bottom: 1px solid var(--line); }
+.qa h3 { margin: 0 0 6px; color: var(--amber); font-size: 18px; }
+.qa p { margin: 0; color: var(--muted); }
+.qa p strong { color: var(--text); }
+
+/* ---- policy pages ---- */
+.doc { padding-top: 32px; }
+.doc h1 { font-size: clamp(32px, 4.5vw, 46px); }
+.doc h2 { font-size: 21px; margin-top: 36px; }
+.meta { color: var(--muted); font-size: 15px; margin-top: -6px; }
+/* "In short": plain text like the rest, set off by a hairline below it. */
+.summary { margin: 28px 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.summary h2 { margin-top: 0; }
+
+footer {
+  max-width: var(--max); margin: 0 auto; padding: 28px 24px 48px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 15px;
+}
+footer p { margin: 6px 0; }
+footer .fine { font-size: 13px; }
+
+@media (max-width: 820px) {
+  .hero, .editions { grid-template-columns: 1fr; }
+  .posters img:last-child { transform: none; }
+  .gallery { grid-template-columns: 1fr 1fr; }
+  .settings { grid-template-columns: 1fr; gap: 2px; }
+  .settings dd { margin-bottom: 10px; }
+}
