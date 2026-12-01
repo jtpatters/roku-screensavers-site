@@ -63,6 +63,8 @@ h3 { font-size: 18px; margin: 28px 0 6px; }
 /* Living pictures (living.js): a 1920x1080 stage scaled to the box, fading in over the still. */
 .living { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
 .living > img { width: 100%; height: 100%; object-fit: cover; }
+/* The clock, date and weather (make_site.py), above the animation. */
+.living > img.living-info { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .living-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
                 transform-origin: 0 0; opacity: 0; transition: opacity 0.8s linear; pointer-events: none; }
 .living-stage.on { opacity: 1; }
