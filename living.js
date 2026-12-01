@@ -40,21 +40,23 @@
     var p = { box: box, stage: stage, drift: drift, sc: sc, flip: [], glows: [], tw: [], sparks: [], snow: [], t0: null };
 
     sc.flipbooks.forEach(function (fb) {
-      var clip = el("div", "living-clip", drift);
-      place(clip, fb.x, fb.y, fb.w, fb.h);
-      var sheet = el("img", "", clip);
-      sheet.alt = ""; sheet.src = ASSETS + fb.sheet;
-      // Each axis scaled on its own, so rows step by exactly one frame.
-      sheet.style.width = fb.cols * fb.w + "px";
-      sheet.style.height = Math.ceil(fb.frames / fb.cols) * fb.h + "px";
-      p.flip.push({ fb: fb, sheet: sheet });
+      // Each frame is drawn into a canvas the size of one frame, scaled up to the box. (Sliding
+      // a whole sprite sheet behind a clip put each frame at a different sub-pixel offset, so
+      // the box's edge flickered as a thin line.) The frames' borders are the still, feathered
+      // in, so the canvas's edge also fades out over a few pixels to hide it entirely.
+      var c = el("canvas", "living-flip", drift);
+      c.width = fb.fw; c.height = fb.fh;
+      place(c, fb.x, fb.y, fb.w, fb.h);
+      var sheet = new Image();
+      sheet.src = ASSETS + fb.sheet;
+      p.flip.push({ fb: fb, c: c, ctx: c.getContext("2d"), sheet: sheet, i: -1 });
     });
     sc.glows.forEach(function (g) {
       var d = el("div", "living-glow", drift), c = g.color.join(",");
       place(d, g.x - g.r, g.y - g.r, 2 * g.r, 2 * g.r);
       d.style.background = "radial-gradient(circle, rgba(" + c + "," + g.strength + ") 0%, rgba(" + c + "," +
         (g.strength * 0.4).toFixed(3) + ") 35%, rgba(" + c + ",0) 70%)";
-      p.glows.push({ d: d, keys: g.keys });
+      p.glows.push({ d: d, keys: g.keys, rate: g.rate || 15 });
     });
     sc.twinkles.forEach(function (t) {
       var s = t.s || rnd(18, 40), e = el("img", "", drift);
@@ -104,14 +106,17 @@
   function animate(p, t) {
     if (p.t0 === null) p.t0 = t;
     // Slow zoom in and out with a gentle pan, on the screensaver's 2-minute cycle.
-    var w = 0.5 - 0.5 * Math.cos(2 * Math.PI * (t - p.t0) / 120), z = 1 + p.sc.zoom * w;
-    p.drift.style.transform = "translate(" + (-20 * w) + "px," + (-10 * w) + "px) scale(" + z + ")";
+    var w = 0.5 - 0.5 * Math.cos(2 * Math.PI * (t - p.t0) / 120), z = 1 + p.sc.zoom * w, pan = p.sc.pan || [-20, -10];
+    p.drift.style.transform = "translate(" + (pan[0] * w) + "px," + (pan[1] * w) + "px) scale(" + z + ")";
     p.flip.forEach(function (f) {
-      var i = Math.floor(t * f.fb.fps) % f.fb.frames;
-      f.sheet.style.transform = "translate(" + (-(i % f.fb.cols) * f.fb.w) + "px," + (-Math.floor(i / f.fb.cols) * f.fb.h) + "px)";
+      var fb = f.fb, pad = fb.pad || 0, i = Math.floor(t * fb.fps) % fb.frames;
+      if (i === f.i || !f.sheet.complete || !f.sheet.naturalWidth) return;
+      f.i = i;
+      var x = (i % fb.cols) * (fb.fw + 2 * pad) + pad, y = Math.floor(i / fb.cols) * (fb.fh + 2 * pad) + pad;
+      f.ctx.drawImage(f.sheet, x, y, fb.fw, fb.fh, 0, 0, fb.fw, fb.fh);
     });
     p.glows.forEach(function (g) {
-      var n = g.keys.length - 1, u = (t * 15) % n, i = Math.floor(u), f = u - i;
+      var n = g.keys.length - 1, u = (t * g.rate) % n, i = Math.floor(u), f = u - i;
       g.d.style.opacity = (g.keys[i] * (1 - f) + g.keys[i + 1] * f).toFixed(3);
     });
     p.tw.forEach(function (w) {
