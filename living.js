@@ -1,7 +1,7 @@
 // Living pictures on the web page: the screensavers' scenes, animated in the browser the same
 // way the screensaver animates them on the Roku (and as prototypes/living/index.html previews
-// them): a still with flame loops, flickering glow, twinkles, sparks and falling snow on top,
-// slowly zooming.
+// them): a still with flame loops, flickering glow, twinkles, sparks, firework bursts and
+// falling snow or confetti on top, slowly zooming.
 //
 // Markup: <div class="living" data-scene="evening"><img src="img/evening.jpg" alt="..."></div>
 // The <img> is the scene's still, shown until the animation is loaded and kept as is for
@@ -18,7 +18,10 @@
     light: [["snow_far.png", 35, 14, 0.7], ["snow_mid.png", 70, 24, 0.6], ["snow_near.png", 130, 40, 0.5]],
     dust: [["snow_far.png", 14, 45, 0.75], ["snow_mid.png", 24, 70, 0.45]],
     blizzard: [["snow_far.png", 90, 30, 1.0], ["snow_mid.png", 170, 50, 0.95], ["snow_near.png", 300, 80, 0.8]],
-    crystals: [["snow_far.png", 30, 12, 0.5], ["snow_crystals_far.png", 45, 22, 0.9], ["snow_crystals_near.png", 85, 45, 0.85]]
+    crystals: [["snow_far.png", 30, 12, 0.5], ["snow_crystals_far.png", 45, 22, 0.9], ["snow_crystals_near.png", 85, 45, 0.85]],
+    // a 5th element `true`: a mirrored copy of the layer at another speed, for more confetti
+    confetti: [["confetti_far.png", 30, 24, 0.9], ["confetti_far.png", 41, 32, 0.85, true], ["confetti_mid.png", 52, 46, 0.95],
+               ["confetti_mid.png", 63, 54, 0.9, true], ["confetti_mid2.png", 76, 62, 0.95], ["confetti_near.png", 108, 90, 1.0]]
   };
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   function el(tag, cls, parent) {
@@ -37,7 +40,7 @@
     var drift = el("div", "living-drift", stage);
     var still = el("img", "", drift);
     still.alt = ""; still.width = W; still.height = H;
-    var p = { box: box, stage: stage, drift: drift, sc: sc, flip: [], glows: [], tw: [], sparks: [], snow: [], t0: null };
+    var p = { box: box, stage: stage, drift: drift, sc: sc, flip: [], glows: [], tw: [], sparks: [], waves: [], snow: [], t0: null };
 
     sc.flipbooks.forEach(function (fb) {
       // Each frame is drawn into a canvas the size of one frame, scaled up to the box. (Sliding
@@ -64,6 +67,15 @@
       place(e, t.x - s / 2, t.y - s / 2, s, s);
       p.tw.push({ e: e, period: rnd(1.6, 4.5), phase: rnd(0, 10), peak: rnd(0.35, 0.95) });
     });
+    (sc.bursts || []).forEach(function (b) {   // firework waves: one picture each (LivingScene.brs addBursts)
+      for (var j = 0; j < b.waves; j++) {
+        var im = b.images[j % b.images.length], e = el("img", "", drift);
+        e.alt = ""; e.src = ASSETS + im.image; e.style.opacity = 0;
+        place(e, 0, 0, im.box[2], im.box[3]);
+        e.style.transformOrigin = (b.at[0] - im.box[0]) + "px " + (b.at[1] - im.box[1]) + "px";
+        p.waves.push({ e: e, b: b, x0: im.box[0], y0: im.box[1], phase: j / b.waves });
+      }
+    });
     if (sc.sparks) {
       for (var i = 0; i < sc.sparks.n; i++) {
         var e = el("img", "", drift);
@@ -79,7 +91,7 @@
           var s = el("img", "", layer);
           s.alt = ""; s.src = ASSETS + L[0]; s.style.top = k * H + "px";
         }
-        p.snow.push({ layer: layer, speed: L[1], sway: L[2] });
+        p.snow.push({ layer: layer, speed: L[1], sway: L[2], mirror: !!L[4] });
       });
     }
     // Fade the animation in over the static picture once the still has loaded.
@@ -123,6 +135,12 @@
       var s = Math.max(0, Math.sin((t + w.phase) * 2 * Math.PI / w.period));
       w.e.style.opacity = (0.06 + w.peak * s * s * s).toFixed(3);
     });
+    p.waves.forEach(function (w) {   // out fast from the core, slowing, sinking a little, fading
+      var b = w.b, s = (t / b.dur + w.phase) % 1, life = Math.min(1, s / b.on);
+      var f = Math.max(0.02, 1 - Math.pow(1 - life, 2.5));
+      w.e.style.transform = "translate(" + w.x0 + "px," + (w.y0 + b.drop * life * life) + "px) scale(" + f + ")";
+      w.e.style.opacity = (s >= b.on ? 0 : life < 0.35 ? Math.pow(life / 0.35, 1.5) : life > 0.7 ? (1 - life) / 0.3 : 1).toFixed(3);
+    });
     p.sparks.forEach(function (s) {
       if (s.dur === undefined || t - s.t0 > s.dur) respawn(s, t, s.dur === undefined);
       var u = (t - s.t0) / s.dur;
@@ -132,7 +150,8 @@
     });
     p.snow.forEach(function (L, i) {
       var y = (t * L.speed) % H - H, x = L.sway * Math.sin(t * (0.35 + 0.17 * i));
-      L.layer.style.transform = "translate(" + x + "px," + y + "px)";
+      L.layer.style.transform = "translate(" + x + "px," + y + "px)" +
+        (L.mirror ? " translateX(960px) scaleX(-1) translateX(-960px)" : "");
     });
   }
 
